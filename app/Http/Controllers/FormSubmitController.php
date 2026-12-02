@@ -9,7 +9,6 @@ use App\Mail\ContactFormMail;
 use App\Mail\QuoteFormMail;
 use App\Mail\NewsletterMail;
 use App\Mail\CustomerQuoteConfirmationMail;
-use App\Mail\CustomerContactConfirmationMail;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use App\Helpers\SpamDetector;
@@ -89,19 +88,6 @@ class FormSubmitController extends Controller
                 Log::info('Admin Contact Form Mail Sent Successfully');
             } catch (\Exception $e) {
                 Log::error('Admin Contact Form Mail Failed: ' . $e->getMessage());
-            }
-
-            // Send confirmation email copy to customer from support@therigidboxes.com
-            if (!empty($validated['email']) && filter_var($validated['email'], FILTER_VALIDATE_EMAIL)) {
-                try {
-                    $refCode = 'RB-' . strtoupper(substr(uniqid(), -6));
-                    $validated['ref_code'] = $refCode;
-                    Mail::to($validated['email'], $validated['name'] ?: 'Customer')
-                        ->send(new CustomerContactConfirmationMail($validated));
-                    Log::info('Customer Contact Confirmation Sent Successfully to: ' . $validated['email']);
-                } catch (\Exception $custEx) {
-                    Log::error('Customer Contact Confirmation Mail Failed: ' . $custEx->getMessage());
-                }
             }
         }
 
