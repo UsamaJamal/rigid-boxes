@@ -31,6 +31,6 @@ class ContactFormMail extends Mailable
     public function build()
     {
         return $this->subject('Contact Us')
-                    ->view('emails.quote');
+                    ->view('emails.contact');
     }
 }
