@@ -73,6 +73,11 @@
                 <label>Publish Date</label>
                 <input type="text" name="publish_date" value="{{ $v('publish_date') }}" placeholder="YYYY-MM-DD">
             </div>
+
+            <div class="field">
+                <label>Read Time</label>
+                <input type="text" name="read_time" value="{{ $v('read_time') }}" placeholder="e.g. 4 min read">
+            </div>
             
             <div class="field">
                 <label>Category</label>

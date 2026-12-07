@@ -1191,6 +1191,8 @@
 
                     $authorImg = $authorImgPath ? (\Illuminate\Support\Str::startsWith($authorImgPath, ['http', 'storage/', 'uploads/', 'images/']) ? asset($authorImgPath) : asset('storage/'.$authorImgPath)) : asset('images/ahmed-khan.png'); 
                     $publishDate = !empty($blog['publish_date']) ? date('M j, Y', strtotime($blog['publish_date'])) : (!empty($blog['created_at']) ? date('M j, Y', strtotime($blog['created_at'])) : 'Mar 3, 2026');
+                    $rawReadTime = trim((string) ($blog['read_time'] ?? ''));
+                    $readTime = $rawReadTime !== '' ? (ctype_digit($rawReadTime) ? $rawReadTime . ' min read' : $rawReadTime) : '4 min read';
                 @endphp
                 @if($authorSlug)
                     <a href="{{ url('/author/' . $authorSlug) }}/" class="author-info" style="text-decoration:none; color:inherit;">
@@ -1209,7 +1211,7 @@
                 </div>
                 <div class="meta-item">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                    <span>4 min read</span>
+                    <span>{{ $readTime }}</span>
                 </div>
             </div>
         </header>
