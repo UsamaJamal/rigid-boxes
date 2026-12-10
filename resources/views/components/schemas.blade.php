@@ -206,6 +206,25 @@
             'worstRating' => '1',
         ] : null;
 
+        $schemaCountries = [
+            'AU' => 'AUD', 'AT' => 'EUR', 'CA' => 'CAD', 'DK' => 'DKK',
+            'FI' => 'EUR', 'FR' => 'EUR', 'DE' => 'EUR', 'IE' => 'EUR',
+            'IT' => 'EUR', 'NL' => 'EUR', 'NZ' => 'NZD', 'NO' => 'NOK',
+            'SE' => 'SEK', 'GB' => 'GBP', 'US' => 'USD',
+        ];
+        $schemaShipping = [];
+        foreach ($schemaCountries as $country => $currency) {
+            $schemaShipping[] = [
+                '@type' => 'OfferShippingDetails',
+                'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => $country],
+                'shippingRate' => ['@type' => 'MonetaryAmount', 'currency' => $currency, 'value' => 0],
+                'deliveryTime' => [
+                    '@type' => 'ShippingDeliveryTime',
+                    'handlingTime' => ['@type' => 'QuantitativeValue', 'minValue' => 1, 'maxValue' => 2, 'unitCode' => 'd'],
+                    'transitTime' => ['@type' => 'QuantitativeValue', 'minValue' => 7, 'maxValue' => 8, 'unitCode' => 'd'],
+                ],
+            ];
+        }
         $schemaOffer = $schemaPrice > 0 ? [
             '@type' => 'Offer',
             'url' => $schemaPageUrl,
@@ -219,26 +238,10 @@
                 '@type' => 'Organization',
                 'name' => 'The Rigid Boxes',
             ],
-            'shippingDetails' => [
-                '@type' => 'OfferShippingDetails',
-                'shippingDestination' => [
-                    '@type' => 'DefinedRegion',
-                    'addressCountry' => 'US',
-                ],
-                'deliveryTime' => [
-                    '@type' => 'ShippingDeliveryTime',
-                    'handlingTime' => ['@type' => 'QuantitativeValue', 'minValue' => 1, 'maxValue' => 2, 'unitCode' => 'd'],
-                    'transitTime' => ['@type' => 'QuantitativeValue', 'minValue' => 7, 'maxValue' => 8, 'unitCode' => 'd'],
-                ],
-                'shippingRate' => [
-                    '@type' => 'MonetaryAmount',
-                    'currency' => 'USD',
-                    'value' => 0,
-                ],
-            ],
+            'shippingDetails' => $schemaShipping,
             'hasMerchantReturnPolicy' => [
                 '@type' => 'MerchantReturnPolicy',
-                'applicableCountry' => 'US',
+                'applicableCountry' => array_keys($schemaCountries),
                 'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
                 'merchantReturnDays' => 180,
                 'returnMethod' => 'https://schema.org/ReturnByMail',
@@ -334,6 +337,49 @@
     // A custom schema replaces the generated schema for this page entirely.
     // If it is removed, the generated defaults below are rendered again.
     if ($schemaCustomPayload !== null) {
+        // Keep the supplied Product schema's extra fields, but take values
+        // that admins can edit from the product record. This prevents pasted
+        // JSON-LD values from becoming stale after the product is updated.
+        if (!empty($schemaProduct)) {
+            $schemaMergeAdminValues = function (&$node) use (&$schemaMergeAdminValues, $schemaProduct, $schemaPageUrl, $schemaOffer) {
+                if (!is_array($node)) {
+                    return;
+                }
+
+                $types = (array) ($node['@type'] ?? []);
+                if (in_array('Product', $types, true)) {
+                    $rating = (float) ($schemaProduct['rating_value'] ?? 0);
+                    $reviews = (int) ($schemaProduct['review_count'] ?? 0);
+                    if ($rating > 0 && $reviews > 0) {
+                        $node['aggregateRating'] = [
+                            '@type' => 'AggregateRating',
+                            'ratingValue' => rtrim(rtrim(number_format($rating, 1, '.', ''), '0'), '.'),
+                            'reviewCount' => (string) $reviews,
+                            'bestRating' => '5',
+                            'worstRating' => '1',
+                        ];
+                    } else {
+                        unset($node['aggregateRating']);
+                    }
+
+                    $price = (float) ($schemaProduct['price'] ?? 0);
+                    if ($price > 0) {
+                        $node['offers'] = $schemaOffer;
+                    } else {
+                        unset($node['offers']);
+                    }
+                }
+
+                foreach ($node as &$child) {
+                    if (is_array($child)) {
+                        $schemaMergeAdminValues($child);
+                    }
+                }
+                unset($child);
+            };
+            $schemaMergeAdminValues($schemaCustomPayload);
+        }
+
         $schemaGraph = [];
     }
 
