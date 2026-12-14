@@ -8,6 +8,24 @@ use Tests\TestCase;
 
 class FaqSchemaTest extends TestCase
 {
+    public function test_custom_product_schema_preserves_manual_fields_and_uses_admin_values(): void
+    {
+        $custom = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => 'Manual name', 'description' => 'Manual description', 'review' => ['@type' => 'Review', 'reviewBody' => 'Manual review'], 'aggregateRating' => ['@type' => 'AggregateRating', 'ratingValue' => '3', 'reviewCount' => '8'], 'offers' => ['@type' => 'Offer', 'price' => '9', 'priceCurrency' => 'USD', 'shippingDetails' => ['note' => 'Manual shipping']]];
+        $product = ['title' => 'Product', 'schema' => json_encode($custom), 'price' => '2.50', 'rating_value' => '4.8', 'review_count' => '27'];
+        $result = $this->extractSchemas(view('components.schemas', ['product' => $product])->render())[0];
+        $this->assertSame('Manual name', $result['name']);
+        $this->assertSame('Manual description', $result['description']);
+        $this->assertSame('Manual review', $result['review']['reviewBody']);
+        $this->assertSame('Manual shipping', $result['offers']['shippingDetails']['note']);
+        $this->assertSame('2.50', $result['offers']['price']);
+        $this->assertSame('4.8', $result['aggregateRating']['ratingValue']);
+        $this->assertSame('27', $result['aggregateRating']['reviewCount']);
+        $product['price'] = $product['rating_value'] = $product['review_count'] = null;
+        $result = $this->extractSchemas(view('components.schemas', ['product' => $product])->render())[0];
+        $this->assertSame($custom['offers'], $result['offers']);
+        $this->assertSame($custom['aggregateRating'], $result['aggregateRating']);
+    }
+
     protected function setUp(): void
     {
         parent::setUp();

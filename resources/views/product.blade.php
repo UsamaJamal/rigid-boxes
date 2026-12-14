@@ -246,10 +246,23 @@
             margin-bottom: 15px;
         }
 
-        .hero-form > p.desc-text {
+        .hero-form > .desc-text {
+            color: #000;
+            font-size: 14px;
+            line-height: 1.6;
             margin-bottom: 15px;
             text-align: justify;
         }
+
+        .desc-text .short-description.collapsed {
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .desc-text .short-description p { margin: 0 0 0.5em; }
+        .desc-text .short-description a { color: var(--primary-color); text-decoration: underline; }
 
         .read-more-btn {
             color: var(--primary-color);
@@ -2236,36 +2249,24 @@
             <div class="hero-form">
                 <h1>{{ $pTitle }}</h1>
                 @php
-                    $descText = html_entity_decode(html_entity_decode(strip_tags($product['description'] ?? 'Custom printed boxes crafted to protect your products while showcasing your brand with premium-quality printing and luxury finishes.')));
-                    $limit = 260;
-                    $isLong = strlen($descText) > $limit;
+                    $descHtml = $product['description'] ?? 'Custom printed boxes crafted to protect your products while showcasing your brand with premium-quality printing and luxury finishes.';
                 @endphp
-                <p class="desc-text" style="color: #000; font-size: 14px; line-height: 1.6; margin-bottom: 15px;">
-                    @if($isLong)
-                        <span id="shortDescText">{{ \Illuminate\Support\Str::limit($descText, $limit, '') }}... </span>
-                        <span id="fullDescText" style="display:none;">{{ $descText }} </span>
-                        <span class="read-more-btn" id="readMoreBtn" onclick="toggleTopReadMore()" style="color: var(--primary-color); cursor: pointer;">Read More</span>
-                    @else
-                        {{ $descText }}
-                    @endif
-                </p>
+                <div class="desc-text">
+                    <div id="shortDescText" class="short-description collapsed">{!! $descHtml !!}</div>
+                    <button type="button" class="read-more-btn" id="readMoreBtn" aria-expanded="false" aria-controls="shortDescText" style="display:none; background:none; border:0; padding:0;">Read More</button>
+                </div>
                 
                 <script>
-                    function toggleTopReadMore() {
-                        var shortText = document.getElementById('shortDescText');
-                        var fullText = document.getElementById('fullDescText');
+                    document.addEventListener('DOMContentLoaded', function () {
+                        var description = document.getElementById('shortDescText');
                         var btn = document.getElementById('readMoreBtn');
-                        
-                        if (fullText.style.display === 'none') {
-                            fullText.style.display = 'inline';
-                            shortText.style.display = 'none';
-                            btn.textContent = 'Read Less';
-                        } else {
-                            fullText.style.display = 'none';
-                            shortText.style.display = 'inline';
-                            btn.textContent = 'Read More';
-                        }
-                    }
+                        if (description.scrollHeight > description.clientHeight + 1) btn.style.display = 'inline';
+                        btn.addEventListener('click', function () {
+                            var expanded = description.classList.toggle('collapsed') === false;
+                            btn.textContent = expanded ? 'Read Less' : 'Read More';
+                            btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+                        });
+                    });
                 </script>
                 
                 <form action="{{ url('/submit-quote') }}" method="POST" enctype="multipart/form-data">

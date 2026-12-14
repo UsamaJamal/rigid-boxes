@@ -341,7 +341,7 @@
         // that admins can edit from the product record. This prevents pasted
         // JSON-LD values from becoming stale after the product is updated.
         if (!empty($schemaProduct)) {
-            $schemaMergeAdminValues = function (&$node) use (&$schemaMergeAdminValues, $schemaProduct, $schemaPageUrl, $schemaOffer) {
+            $schemaMergeAdminValues = function (&$node) use (&$schemaMergeAdminValues, $schemaProduct, $schemaOffer) {
                 if (!is_array($node)) {
                     return;
                 }
@@ -351,22 +351,29 @@
                     $rating = (float) ($schemaProduct['rating_value'] ?? 0);
                     $reviews = (int) ($schemaProduct['review_count'] ?? 0);
                     if ($rating > 0 && $reviews > 0) {
-                        $node['aggregateRating'] = [
-                            '@type' => 'AggregateRating',
-                            'ratingValue' => rtrim(rtrim(number_format($rating, 1, '.', ''), '0'), '.'),
-                            'reviewCount' => (string) $reviews,
-                            'bestRating' => '5',
-                            'worstRating' => '1',
-                        ];
-                    } else {
-                        unset($node['aggregateRating']);
+                        $aggregate = isset($node['aggregateRating']) && is_array($node['aggregateRating']) ? $node['aggregateRating'] : ['@type' => 'AggregateRating', 'bestRating' => '5', 'worstRating' => '1'];
+                        $aggregate['ratingValue'] = rtrim(rtrim(number_format($rating, 1, '.', ''), '0'), '.');
+                        $aggregate['reviewCount'] = (string) $reviews;
+                        $node['aggregateRating'] = $aggregate;
                     }
 
                     $price = (float) ($schemaProduct['price'] ?? 0);
                     if ($price > 0) {
-                        $node['offers'] = $schemaOffer;
-                    } else {
-                        unset($node['offers']);
+                        if (!isset($node['offers'])) {
+                            $node['offers'] = $schemaOffer;
+                        } elseif (is_array($node['offers'])) {
+                            $isList = array_values($node['offers']) === $node['offers'];
+                            if ($isList) {
+                                foreach ($node['offers'] as &$offer) {
+                                    if (is_array($offer)) {
+                                        $offer['price'] = number_format($price, 2, '.', '');
+                                    }
+                                }
+                                unset($offer);
+                            } else {
+                                $node['offers']['price'] = number_format($price, 2, '.', '');
+                            }
+                        }
                     }
                 }
 
