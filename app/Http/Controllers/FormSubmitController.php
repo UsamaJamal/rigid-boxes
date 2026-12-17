@@ -89,6 +89,7 @@ class FormSubmitController extends Controller
             } catch (\Exception $e) {
                 Log::error('Admin Contact Form Mail Failed: ' . $e->getMessage());
             }
+            \App\Services\TcbCrmLead::contact($validated); // also a lead in the TCB CRM
         }
 
         if ($request->expectsJson()) {
@@ -170,6 +171,7 @@ class FormSubmitController extends Controller
             } catch (\Exception $e) {
                 Log::error('Admin Quote Form Mail Failed: ' . $e->getMessage());
             }
+            \App\Services\TcbCrmLead::quote($validated); // also a lead in the TCB CRM
 
             // Send confirmation email copy to customer from support@therigidboxes.com
             if (!empty($validated['email']) && filter_var($validated['email'], FILTER_VALIDATE_EMAIL)) {
