@@ -13,3 +13,6 @@ npm-debug.log
 yarn-error.log
 /.idea
 /.vscode
+
+# Customer artwork copied for the CRM (runtime, do not commit)
+/public/crm_artwork/
