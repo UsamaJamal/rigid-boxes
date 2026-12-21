@@ -225,7 +225,7 @@
     <div class="text-content-container">
         <div class="text-content-card">
             <div class="text-content-inner">
-                <div class="text-content-body">
+                <div class="text-content-body rich-text-content">
                     @if(!empty($category['description']))
                         {!! \App\Helpers\ContentFormatter::ensureImageAlts($category['description']) !!}
                     @elseif(!empty($settings['content_section']))

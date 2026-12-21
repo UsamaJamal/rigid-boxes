@@ -1,4 +1,10 @@
 <style>
+    @media (max-width: 767px) {
+        .rich-text-content :is(h1, h2, h3, h4, h5, h6) {
+            text-align: left !important;
+        }
+    }
+
     :root {
         --site-container-width: 1280px;
         --site-container-gutter: 55px;
