@@ -1250,7 +1250,7 @@
         <div class="article-layout">
 
             <!-- Left Main Column -->
-            <article class="article-body">
+            <article class="article-body rich-text-content">
                 @if(!empty($blog['content']))
                     {!! \App\Helpers\ContentFormatter::ensureImageAlts($blog['content']) !!}
                 @else

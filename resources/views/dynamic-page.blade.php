@@ -120,7 +120,7 @@
         <h1>{{ $page['heading'] ?? $page['title'] }}</h1>
     </div>
 
-    <div class="dynamic-container">
+    <div class="dynamic-container rich-text-content">
         {!! \App\Helpers\ContentFormatter::ensureImageAlts($page['content']) !!}
     </div>
 

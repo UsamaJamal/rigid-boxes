@@ -2484,7 +2484,7 @@
                 text-decoration: underline;
             }
         </style>
-        <div id="desc-wrapper">
+        <div id="desc-wrapper" class="rich-text-content">
             {!! !empty($product['long_description']) ? $product['long_description'] : '<p>' . ($product['description'] ?? '') . '</p>' !!}
         </div>
         
