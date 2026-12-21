@@ -168,6 +168,17 @@
         }
     }
 
+    @media (max-width: 767px) {
+        .text-content-card h1,
+        .text-content-card h2,
+        .text-content-card h3,
+        .text-content-card h4,
+        .text-content-card h5,
+        .text-content-card h6 {
+            text-align: left !important;
+        }
+    }
+
     @media (max-width: 576px) {
         .text-content-section {
             padding: 24px 0;
