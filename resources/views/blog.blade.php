@@ -492,6 +492,12 @@ html, body { overflow-x: clip; }
         $blogsArray = json_decode(json_encode($blogs), true);
         $featuredBlog = $blogsArray[0];
         $displayBlogs = array_slice($blogsArray, 1);
+        // Grid shows the newest post first (featured card above stays as it is)
+        usort($displayBlogs, function ($a, $b) {
+            $da = strtotime($a['publish_date'] ?? '') ?: strtotime($a['created_at'] ?? '') ?: 0;
+            $db = strtotime($b['publish_date'] ?? '') ?: strtotime($b['created_at'] ?? '') ?: 0;
+            return [$db, (int) ($b['id'] ?? 0)] <=> [$da, (int) ($a['id'] ?? 0)];
+        });
     }
 @endphp
 
